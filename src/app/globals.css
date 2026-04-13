@@ -1,8 +1,61 @@
 @import "tailwindcss";
 
+/* Tailwind v4: force `dark:` utilities to follow `next-themes` (`html.dark`) */
+@custom-variant dark (&:where(html.dark, html.dark *));
+
+/* WebKit scrollbar (Safari/Chrome) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 122, 0, 0.8), rgba(108, 99, 255, 0.8));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Theme tokens controlled by `next-themes` on <html class="light|dark"> */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0a0a0a;
+  --card: rgba(255, 255, 255, 0.6);
+  --card-border: rgba(0, 0, 0, 0.08);
+  --accent: #ff7a00;
+  --accent-2: #6c63ff;
+  /* Aliases used by component theming */
+  --bg-primary: var(--background);
+  --bg-card: var(--card);
+  --bg-secondary: rgba(0, 0, 0, 0.02);
+  --border: var(--card-border);
+  --text-primary: var(--foreground);
+  --text-secondary: rgba(10, 10, 10, 0.82);
+  --text-muted: rgba(10, 10, 10, 0.68);
+}
+
+html,
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  color-scheme: dark;
+  --bg-primary: var(--background);
+  --bg-card: var(--card);
+  --bg-secondary: rgba(255, 255, 255, 0.04);
+  --border: var(--card-border);
+  --text-primary: var(--foreground);
+  --text-secondary: rgba(237, 237, 237, 0.86);
+  --text-muted: rgba(237, 237, 237, 0.7);
 }
 
 @theme inline {
@@ -10,13 +63,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-display);
 }
 
 body {
@@ -24,3 +71,100 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reusable UI primitives (keep components consistent) */
+.ui-container {
+  @apply mx-auto w-full max-w-6xl px-6;
+}
+
+.ui-section {
+  @apply py-16 sm:py-20;
+}
+
+.ui-divider {
+  @apply mx-auto my-10 w-full max-w-6xl px-6 sm:my-14;
+}
+
+.ui-divider-line {
+  @apply h-px w-full bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/15;
+}
+
+.ui-kicker {
+  @apply text-xs font-semibold tracking-[0.24em] text-black/55 dark:text-white/55;
+}
+
+.ui-h2 {
+  @apply text-2xl font-bold tracking-tight text-black dark:text-white sm:text-3xl;
+}
+
+.ui-p {
+  @apply text-sm leading-7 text-black/70 dark:text-white/70 sm:text-base;
+}
+
+.ui-card {
+  @apply rounded-3xl border border-black/5 bg-white/40 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-white/5;
+}
+
+.ui-card-hover {
+  @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl;
+}
+
+.ui-btn {
+  @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black;
+}
+
+.ui-btn-primary {
+  @apply bg-gradient-to-r from-orange-500 to-purple-500 text-white shadow-lg shadow-orange-500/15 hover:brightness-110;
+}
+
+.ui-btn-ghost {
+  @apply border border-black/10 bg-white/40 text-black shadow-sm backdrop-blur hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10;
+}
+
+/* Premium gradient background + soft noise via layered gradients */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 600px at 15% 10%, rgba(255, 122, 0, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 85% 15%, rgba(108, 99, 255, 0.18), transparent 60%),
+    radial-gradient(1000px 700px at 50% 100%, rgba(14, 165, 233, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.6));
+}
+
+html.dark body::before {
+  background:
+    radial-gradient(1200px 600px at 15% 10%, rgba(255, 122, 0, 0.22), transparent 60%),
+    radial-gradient(900px 500px at 85% 15%, rgba(108, 99, 255, 0.22), transparent 60%),
+    radial-gradient(1000px 700px at 50% 100%, rgba(14, 165, 233, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.85));
+}
+
+/* Custom scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 122, 0, 0.5) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 122, 0, 0.8), rgba(108, 99, 255, 0.8));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
